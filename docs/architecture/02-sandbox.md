@@ -1,6 +1,8 @@
 # Session sandbox: production design and OSS options
 
 ## Decision and comparison
+
+G0 research update (18 Dec): see [sandbox evidence](../research/g0-sandbox-evaluation.md) and [blocked decision](../research/g0-decision.md). ECS Fargate Frankfurt is the recommended validation candidate, not an accepted driver. ECS idempotency is cluster-scoped and expires; after ambiguous outcome outside the valid window do not launch a replacement until independently reconciled. Private task networking alone does not enforce DNS/IPv6/metadata egress policy; confirm in staging. No broad task role and no privileged build assumptions. Cloud Run sandboxes (Preview) added to watchlist, not the production selection.
 One exclusively owned sandbox per AgentSession. A run is a turn or bounded task within the session; consecutive runs may use its live sandbox, never another session's. Jobs do not share user homes, working trees, network identities, runtime state, caches containing customer data or volumes. The logical session may outlive physical compute; on pause/idle or failure, checkpoint, stop and provision a new epoch only after verifying the previous epoch is gone. This is intentionally more restrictive than per-run pooling. Pre-warmed *pristine* images are allowed, pre-used environments never cross sessions.
 
 | Candidate | Isolation and lifecycle (documented, not measured here) | Production decision |

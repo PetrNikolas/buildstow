@@ -31,6 +31,8 @@ T01 must define npm run test, npm run typecheck, npm run lint, npm run build, np
 
 ### T00: Supplier, architecture and production feasibility decision
 
+**Execution evidence (18 Dec 2026):** [G0 evidence package](../../research/g0-evidence.md), [decision](../../research/g0-decision.md) and [machine-readable contract](../../research/g0-decision.json). Current outcome **STOP / BLOCKED**; Fargate Frankfurt candidate only. Offline fixtures and public calculator do not prove deployed security. Owner account/cap/terms approval, live evidence and independent review remain mandatory; T01/T25 stay blocked.
+
 **Gate:** G0 | **Dependencies:** none | **Estimate:** 3–6 engineer-days (rough, excludes vendor approval/waits).
 
 **Files (proposed):**
