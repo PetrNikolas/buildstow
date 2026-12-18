@@ -1,0 +1,8 @@
+# Update this file when repository ownership changes.
+* @PetrNikolas
+
+# Security and delivery controls always require owner review.
+/SECURITY.md @PetrNikolas
+/.github/ @PetrNikolas
+/docs/architecture/ @PetrNikolas
+/docs/security/ @PetrNikolas

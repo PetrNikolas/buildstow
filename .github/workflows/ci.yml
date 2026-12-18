@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Detect Node project
+        id: node
+        shell: bash
+        run: |
+          if [[ -f package.json ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "No package.json found; application checks are intentionally skipped for the bare template."
+          fi
+
+      - name: Require lockfile
+        if: steps.node.outputs.enabled == 'true'
+        run: test -f package-lock.json || { echo "package-lock.json is required" >&2; exit 1; }
+
+      - name: Setup Node.js
+        if: steps.node.outputs.enabled == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Require standard scripts
+        if: steps.node.outputs.enabled == 'true'
+        run: |
+          node <<'NODE'
+          const pkg = require('./package.json');
+          const required = ['lint', 'typecheck', 'test', 'build'];
+          const missing = required.filter((name) => !pkg.scripts?.[name]);
+          if (missing.length) {
+            console.error(`Missing required package scripts: ${missing.join(', ')}`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Install exact dependencies
+        if: steps.node.outputs.enabled == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.node.outputs.enabled == 'true'
+        run: npm run lint
+
+      - name: Typecheck
+        if: steps.node.outputs.enabled == 'true'
+        run: npm run typecheck
+
+      - name: Test
+        if: steps.node.outputs.enabled == 'true'
+        run: npm test
+
+      - name: Build
+        if: steps.node.outputs.enabled == 'true'
+        run: npm run build

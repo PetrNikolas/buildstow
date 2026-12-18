@@ -1,0 +1,118 @@
+# Rename to snyk.yml only after completing docs/integrations/security-quality-tools.md.
+# Snyk Code is intentionally excluded from this template's default scanner stack.
+# The CLI version is pinned outside package.json so application dependencies stay clean.
+name: Snyk
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snyk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  snyk:
+    name: snyk
+    if: >-
+      vars.ENABLE_SNYK == 'true' &&
+      (github.event_name != 'pull_request' || vars.ENABLE_SNYK_PR == 'true') &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify Snyk configuration
+        shell: bash
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$SNYK_TOKEN" || {
+            echo "SNYK_TOKEN is required." >&2
+            exit 1
+          }
+          test -s package.json || {
+            echo "package.json is required." >&2
+            exit 1
+          }
+          test -s package-lock.json || {
+            echo "package-lock.json is required." >&2
+            exit 1
+          }
+          test -s security/snyk-version.txt || {
+            echo "security/snyk-version.txt is required." >&2
+            exit 1
+          }
+
+      - name: Install pinned Snyk CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < security/snyk-version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Invalid Snyk CLI version: $version" >&2
+            exit 1
+          }
+          npm install --global --no-audit --no-fund "snyk@$version"
+          snyk --version
+
+      - name: Scan open-source dependencies
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          SNYK_ORG: ${{ vars.SNYK_ORG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--all-projects --fail-fast --dev --severity-threshold=high)
+          if [[ -n "$SNYK_ORG" ]]; then
+            args+=(--org="$SNYK_ORG")
+          fi
+          snyk test "${args[@]}"
+
+      - name: Scan Infrastructure as Code
+        if: ${{ vars.ENABLE_SNYK_IAC == 'true' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          SNYK_ORG: ${{ vars.SNYK_ORG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(. --severity-threshold=high)
+          if [[ -n "$SNYK_ORG" ]]; then
+            args+=(--org="$SNYK_ORG")
+          fi
+          snyk iac test "${args[@]}"
+
+      - name: Scan container image
+        if: ${{ vars.SNYK_CONTAINER_IMAGE != '' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          SNYK_ORG: ${{ vars.SNYK_ORG }}
+          SNYK_CONTAINER_IMAGE: ${{ vars.SNYK_CONTAINER_IMAGE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=("$SNYK_CONTAINER_IMAGE" --severity-threshold=high)
+          if [[ -n "$SNYK_ORG" ]]; then
+            args+=(--org="$SNYK_ORG")
+          fi
+          snyk container test "${args[@]}"

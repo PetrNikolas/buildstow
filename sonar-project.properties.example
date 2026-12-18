@@ -1,0 +1,9 @@
+# Copy to sonar-project.properties and customize after creating the SonarQube Cloud project.
+sonar.projectKey=replace-with-sonarqube-project-key
+sonar.organization=replace-with-sonarqube-organization
+sonar.sources=src
+sonar.tests=test,tests
+sonar.test.inclusions=**/*.test.ts,**/*.spec.ts
+sonar.javascript.lcov.reportPaths=coverage/lcov.info
+sonar.exclusions=dist/**,coverage/**,node_modules/**
+sonar.coverage.exclusions=**/*.config.*,**/main.ts

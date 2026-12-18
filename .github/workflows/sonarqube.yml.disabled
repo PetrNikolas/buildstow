@@ -1,0 +1,95 @@
+# Rename to sonarqube.yml only after completing docs/integrations/security-quality-tools.md.
+# The scanner version is pinned outside package.json so application dependencies stay clean.
+name: SonarQube Cloud
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonarqube-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonarqube:
+    name: sonarqube
+    if: >-
+      vars.ENABLE_SONARQUBE == 'true' &&
+      (github.event_name != 'pull_request' || vars.ENABLE_SONARQUBE_PR == 'true') &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Verify SonarQube configuration
+        shell: bash
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$SONAR_TOKEN" || {
+            echo "SONAR_TOKEN is required." >&2
+            exit 1
+          }
+          test -s package.json || {
+            echo "package.json is required." >&2
+            exit 1
+          }
+          test -s package-lock.json || {
+            echo "package-lock.json is required." >&2
+            exit 1
+          }
+          test -s sonar-project.properties || {
+            echo "sonar-project.properties is required." >&2
+            exit 1
+          }
+          test -s security/sonar-scanner-version.txt || {
+            echo "security/sonar-scanner-version.txt is required." >&2
+            exit 1
+          }
+          node <<'NODE'
+          const pkg = require('./package.json');
+          if (!pkg.scripts?.['test:coverage']) {
+            console.error('Missing package script: test:coverage');
+            process.exit(1);
+          }
+          NODE
+
+      - name: Install exact application dependencies
+        run: npm ci
+
+      - name: Generate LCOV coverage
+        run: npm run test:coverage
+
+      - name: Run pinned SonarQube analysis
+        shell: bash
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < security/sonar-scanner-version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Invalid SonarScanner version: $version" >&2
+            exit 1
+          }
+          npx --yes "@sonar/scan@$version" \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300
