@@ -1,6 +1,6 @@
 # Repository File Manifest
 
-Total files excluding this manifest: 61
+Total files excluding this manifest: 63
 
 ```text
 .editorconfig
@@ -26,6 +26,8 @@ docs/architecture/04-domain-api-lifecycle.md
 docs/architecture/README.md
 docs/architecture/adr/0000-template.md
 docs/architecture/adr/0001-product-baseline.md
+docs/architecture/diagrams/buildstow-v4.dot
+docs/architecture/diagrams/buildstow-v4.svg
 docs/delivery/08-test-release-gates.md
 docs/delivery/09-linear-backlog.md
 docs/delivery/10-github-linear-handoff.md

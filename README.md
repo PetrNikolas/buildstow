@@ -4,6 +4,12 @@
 
 Buildstow runs independent cloud coding sessions that continue after native desktop and mobile clients disconnect. Multi-tenant personal/company workspaces, BYOK, exclusive sandbox per session, durable approvals and reconnect are first-class requirements. Provider compatibility and commercial entitlement are gated, not assumed.
 
+## Architecture overview
+
+![Buildstow production architecture v4: native clients, trusted control plane, isolated per-session sandboxes and policy-gated provider access](docs/architecture/diagrams/buildstow-v4.svg)
+
+[Open full-size diagram](docs/architecture/diagrams/buildstow-v4.svg) · [Editable Graphviz source](docs/architecture/diagrams/buildstow-v4.dot). Proposed target; G0–G5 remain open.
+
 ## Start here
 
 1. [Product requirements](docs/product/01-product-requirements.md)
