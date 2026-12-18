@@ -1,5 +1,9 @@
 # Architecture
 
+## Buildstow product architecture
+
+[V4 design](../superpowers/specs/2026-12-17-cloud-agent-platform-design.md) · [Sandbox](02-sandbox.md) · [Provider gateway](03-agent-providers-gateway.md) · [Domain/API lifecycle](04-domain-api-lifecycle.md) · [ADR register](../research/11-evidence-adrs.md). Owner-selected requirements are fixed; the AWS Fargate/PostgreSQL/SQS/LiteLLM architecture is proposed, gated at G0 and independently verified before production. Distinct execution plane and private brokers are justified by tenant security and durable job semantics, not by microservice preference.
+
 ## Default: modular monolith
 
 The default architecture is one deployable application with explicit internal modules. This minimizes operational
