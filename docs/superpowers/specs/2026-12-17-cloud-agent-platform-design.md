@@ -17,40 +17,12 @@ C — Modal VM Sandboxes (managed alternative), or managed E2B/Daytona: fast val
 
 ## 3. Topology
 
-```mermaid
-flowchart TB
-  D[Native desktop Tauri] --> A[HTTPS API / ALB]
-  M[Mobile Expo] --> A
-  I[OIDC identity provider] --> A
-  subgraph CP[Trusted control plane]
-    A --> PG[Private PostgreSQL / RLS]
-    A --> O[Transactional outbox]
-    O --> Q[SQS commands]
-    Q --> W[Trusted orchestration worker / reconciler]
-    W --> PG
-    A --> P[Approval and effect broker]
-    W --> S[Private object storage / checkpoint artifacts]
-    W --> V[KMS credential broker]
-    V --> L[Private inference proxy / LiteLLM optional]
-  end
-  subgraph EP[Untrusted execution plane]
-    X1[Session A / task / epoch] 
-    X2[Session B / task / epoch]
-    X3[Session C / task / epoch]
-  end
-  W -->|create inspect stop| X1
-  W -->|create inspect stop| X2
-  W -->|create inspect stop| X3
-  X1 -->|scoped callback / heartbeat| A
-  X2 -->|scoped callback / heartbeat| A
-  X3 -->|scoped callback / heartbeat| A
-  X1 -->|policy egress| L
-  X2 -->|policy egress| L
-  X3 -->|policy egress| L
-  L --> U[Customer model API / approved endpoint]
-  P --> G[GitHub App / exact repo and scoped effect]
-  A --> N[Push notification service]
-```
+![Buildstow proposed v4 system topology and trust boundaries](../../architecture/diagrams/buildstow-v4.svg)
+
+[Full-size diagram](../../architecture/diagrams/buildstow-v4.svg) · [Graphviz source](../../architecture/diagrams/buildstow-v4.dot).
+
+The four illustrated sessions are independent examples, not a concurrency allocation or a one-to-one binding between runtime and model provider. The trusted worker owns the sandbox driver; the execution plane contains the isolated sessions. Compatible inference can use the private LiteLLM path after broker authorization; provider-specific native traffic is allowed only via an explicitly approved, scoped egress route. No automatic fallback or inference-billing intermediation is implied.
+
 
 Trusted services never execute customer shell code. Sandbox process, plugins, repo, model output and uploaded archives are untrusted; no direct access to Postgres, KMS, secret manager, cloud deployment APIs, queues, other sessions, metadata or internal admin endpoints. Gateway alone has controlled provider credentials; supported native paths may use provider-scoped direct auth only after an adapter-specific policy/security and legal gate. No general credential proxy exposed publicly.
 

@@ -4,6 +4,20 @@
 
 [V4 design](../superpowers/specs/2026-12-17-cloud-agent-platform-design.md) · [Sandbox](02-sandbox.md) · [Provider gateway](03-agent-providers-gateway.md) · [Domain/API lifecycle](04-domain-api-lifecycle.md) · [ADR register](../research/11-evidence-adrs.md). Owner-selected requirements are fixed; the AWS Fargate/PostgreSQL/SQS/LiteLLM architecture is proposed, gated at G0 and independently verified before production. Distinct execution plane and private brokers are justified by tenant security and durable job semantics, not by microservice preference.
 
+## System diagram
+
+![Buildstow v4 deployment and trust boundaries](diagrams/buildstow-v4.svg)
+
+[Full-size SVG](diagrams/buildstow-v4.svg) · [Editable DOT source](diagrams/buildstow-v4.dot).
+
+Regenerate from the repository root with Graphviz:
+
+```sh
+dot -Tsvg docs/architecture/diagrams/buildstow-v4.dot -o docs/architecture/diagrams/buildstow-v4.svg
+```
+
+The diagram is a visualization of the proposed v4 baseline, not evidence that any service has been provisioned. Native provider routing remains conditional on supplier approval, security and compatibility; no unrestricted direct egress or shared credentials.
+
 ## Default: modular monolith
 
 The default architecture is one deployable application with explicit internal modules. This minimizes operational

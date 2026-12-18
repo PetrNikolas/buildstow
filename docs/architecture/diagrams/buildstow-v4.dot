@@ -1,0 +1,68 @@
+digraph Buildstow {
+  graph [rankdir=TB, bgcolor="#ffffff", pad="0.35", nodesep="0.37", ranksep="0.50", splines=polyline, fontname="DejaVu Sans", fontsize=20, fontcolor="#0f172a", labelloc=t, label="BUILDSTOW  |  Production architecture v4\nProposed design · G0–G5 gates remain open", compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12", color="#64748b", fillcolor="#f8fafc", fontcolor="#0f172a", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, arrowsize=0.65, color="#64748b", fontcolor="#475569", penwidth=1.3];
+  subgraph cluster_clients {
+    label="NATIVE CLIENTS  •  no web product UI"; fontsize=13; style="rounded,filled"; fillcolor="#eff6ff"; color="#93c5fd";
+    desktop [label="Desktop\nTauri 2", fillcolor="#dbeafe", color="#2563eb"];
+    mobile [label="Mobile\nExpo / React Native", fillcolor="#dbeafe", color="#2563eb"];
+    {rank=same; desktop; mobile;}
+  }
+  identity [label="OIDC identity provider\nCognito candidate", fillcolor="#dbeafe", color="#2563eb"];
+  {rank=same; desktop; mobile; identity;}
+  subgraph cluster_cp {
+    label="TRUSTED CONTROL PLANE  •  proposed AWS EU / Frankfurt"; fontsize=14; style="rounded,filled"; fillcolor="#f0f9ff"; color="#38bdf8";
+    api [label="Public HTTPS API / ALB\nFastify · tenant authorization\nREST + SSE / event replay", fillcolor="#e0f2fe", color="#0284c7", penwidth=1.8];
+    approval [label="Approval / effect broker\nExact repo + SHA\nHuman authorization", fillcolor="#e0f2fe", color="#0284c7"];
+    pg [label="PostgreSQL / RDS\nRLS · authoritative state\nMembership / quotas / ledger", fillcolor="#e0f2fe", color="#0284c7"];
+    outbox [label="Transactional outbox\nSQS commands", fillcolor="#e0f2fe", color="#0284c7"];
+    worker [label="Worker / reconciler + SandboxDriver\nDetached session lifecycle · fenced leases\nAdmission / budget / cancellation", fillcolor="#e0f2fe", color="#0284c7"];
+    artifacts [label="Private S3\nCheckpoints / artifacts\nSession-scoped access", fillcolor="#e0f2fe", color="#0284c7"];
+    {rank=same; api; approval;}
+    {rank=same; pg; outbox;}
+    {rank=same; artifacts; worker;}
+    api -> approval [label="reviewed effects", weight=10];
+    api -> pg [label="authorize / persist"];
+    api -> outbox [label="durable receipt"];
+    outbox -> worker [label="at least once"];
+    worker -> pg [label="reconcile", constraint=false, color="#0284c7"];
+    worker -> artifacts [label="authorize / verify", constraint=false];
+  }
+  subgraph cluster_exec {
+    label="UNTRUSTED EXECUTION PLANE  •  one exclusive sandbox per session"; fontsize=14; style="rounded,filled"; fillcolor="#f5f3ff"; color="#a78bfa";
+    lifecycle [label="Dedicated session environments\nFargate task per session (G0 candidate)\nE2B / OpenSandbox + VM-grade alternatives", fillcolor="#ede9fe", color="#7c3aed", penwidth=1.8];
+    c [label="Session A\nCodex", fillcolor="#ede9fe", color="#7c3aed"];
+    cl [label="Session B\nClaude Code", fillcolor="#ede9fe", color="#7c3aed"];
+    g [label="Session C\nAntigravity / Gemini", fillcolor="#ede9fe", color="#7c3aed"];
+    m [label="Session D\nMistral Vibe", fillcolor="#ede9fe", color="#7c3aed"];
+    egress [label="Scoped callback / egress boundary\nDefault-deny destinations · epoch-bound capability\nNo direct DB, KMS or platform credentials", fillcolor="#ede9fe", color="#7c3aed", penwidth=1.8];
+    {rank=same; c; cl; g; m;}
+    lifecycle -> {c cl g m} [color="#7c3aed", label=""];
+    {c cl g m} -> egress [color="#7c3aed"];
+  }
+  subgraph cluster_broker {
+    label="TRUSTED INFERENCE BOUNDARY  •  private services"; fontsize=14; style="rounded,filled"; fillcolor="#ecfdf5"; color="#6ee7b7";
+    broker [label="Credential / inference broker\nTenant + session + provider policy\nResolve BYOK only where approved", fillcolor="#d1fae5", color="#059669", penwidth=1.8];
+    kms [label="KMS / Secrets Manager\nEncrypted customer credentials", fillcolor="#d1fae5", color="#059669"];
+    llm [label="Private LiteLLM\nCompatible inference only\nNo public/admin exposure", fillcolor="#d1fae5", color="#059669"];
+    native [label="Approved native direct route\nProvider-specific auth / terms\nProvider-owned direct billing", fillcolor="#d1fae5", color="#059669"];
+    {rank=same; broker; kms;}
+    {rank=same; llm; native;}
+    broker -> kms [label="scoped resolution", dir=both, constraint=false];
+    broker -> llm [label="if compatible"];
+    broker -> native [label="policy gate", style=dashed];
+  }
+  provider [label="EXTERNAL MODEL APIs · customer billing\nOpenAI · Anthropic · Google · Mistral\nCustomer-managed endpoints (vetted)", fillcolor="#ffedd5", color="#ea580c"];
+  git [label="EXTERNAL GITHUB APP\nScoped repo / effect", fillcolor="#ffedd5", color="#ea580c"];
+  {rank=same; api; approval; git;}
+  desktop -> api [label="HTTPS / reconnect"];
+  mobile -> api [label="HTTPS / reconnect"];
+  identity -> api [label="OIDC / PKCE"];
+  worker -> lifecycle [label="create / inspect / stop", color="#7c3aed", penwidth=1.7];
+  egress -> broker [label="compatible inference", color="#059669", penwidth=1.65];
+  egress -> native [label="native route if approved", color="#059669", style=dashed, constraint=false];
+  egress -> api [label="heartbeat / events", style=dashed, color="#7c3aed", constraint=false];
+  llm -> provider [color="#059669"];
+  native -> provider [color="#059669"];
+  approval -> git [label="authorized only", color="#ea580c", weight=10];
+}
