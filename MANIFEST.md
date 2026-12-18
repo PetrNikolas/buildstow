@@ -1,6 +1,6 @@
 # Repository File Manifest
 
-Total files excluding this manifest: 63
+Total files excluding this manifest: 70
 
 ```text
 .editorconfig
@@ -45,6 +45,13 @@ docs/operations/06-production-sre.md
 docs/operations/07-cost-capacity.md
 docs/product/01-product-requirements.md
 docs/research/11-evidence-adrs.md
+docs/research/g0-cloud-cost-model.md
+docs/research/g0-decision.json
+docs/research/g0-decision.md
+docs/research/g0-evidence.md
+docs/research/g0-fixtures/g0-decision.test.mjs
+docs/research/g0-provider-compatibility.md
+docs/research/g0-sandbox-evaluation.md
 docs/security/05-security-threat-model.md
 docs/security/review-checklist.md
 docs/superpowers/README.md

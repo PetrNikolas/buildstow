@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-18",
+  "issue": "PET-584",
+  "baselineSha": "125acba9ba9c751c120b1ee6799b038c25bfffdc",
+  "driver": "ecs-fargate",
+  "driverApproved": false,
+  "region": "eu-central-1",
+  "approvedAuthModes": [],
+  "licenseRefs": [
+    "https://github.com/openai/codex/blob/rust-v0.179.0/LICENSE",
+    "https://github.com/anthropics/claude-agent-sdk-python/blob/v0.2.199/LICENSE",
+    "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/LICENSE",
+    "https://github.com/mistralai/mistral-vibe/blob/v3.2.5/LICENSE",
+    "https://github.com/e2b-dev/runtime/blob/2026.30/LICENSE",
+    "https://github.com/opensandbox-group/OpenSandbox/blob/release-1.3.1/LICENSE",
+    "https://github.com/BerriAI/litellm/blob/v1.114.1/LICENSE"
+  ],
+  "versionPins": {},
+  "observedCandidates": {
+    "fargateLinuxPlatform": "1.4.0",
+    "codex": "rust-v0.179.0",
+    "claudeAgentSdkTs": "v0.3.352",
+    "claudeAgentSdkPython": "v0.2.199",
+    "claudeCodeBinary": null,
+    "antigravitySdk": "0.1.24-alpha-series",
+    "antigravityCli": null,
+    "mistralVibe": "v3.2.5",
+    "e2bRuntime": "2026.30",
+    "openSandbox": "release-1.3.1",
+    "liteLLM": "v1.114.1"
+  },
+  "costEnvelope": {
+    "currency": "USD",
+    "approved": false,
+    "authorizedSpend": 0,
+    "calculatorRunnerOnly": {
+      "vcpu": 2,
+      "memoryGB": 4,
+      "diskGB": 40,
+      "includedDiskGB": 20,
+      "vcpuHourly": 0.04656,
+      "memoryGBHourly": 0.00511,
+      "extraDiskGBHourly": 0.000132,
+      "billedTaskHours": 1000,
+      "monthly": 116.20
+    },
+    "suggestedStaging": {
+      "maximumTotalSpend": 100,
+      "maximumWallHours": 48,
+      "maximumBilledTaskHours": 20,
+      "maximumActiveTasks": 4,
+      "providerSpend": 0
+    },
+    "fullSharedServiceQuoteApproved": false
+  },
+  "evidence": {
+    "supplierComparisonDocumented": true,
+    "priceCalculatorRunnerObserved": true,
+    "ownerSigned": false,
+    "accountScopeApproved": false,
+    "artifactDigestsAndSbomVerified": false,
+    "providerTermsAndDataRoutesApproved": false,
+    "liveIsolationAndLifecycleVerified": false,
+    "gatewaySecurityVerified": false,
+    "independentSecurityReviewComplete": false
+  },
+  "decision": "BLOCKED",
+  "stopOrGo": "STOP"
+}

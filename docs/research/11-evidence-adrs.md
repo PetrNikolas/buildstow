@@ -1,5 +1,9 @@
 # Evidence and proposed Architecture Decision Records — 17 Dec 2026
 
+## G0 evidence update — 18 Dec 2026
+
+[PET-584 evidence](g0-evidence.md) and [decision](g0-decision.md): **STOP / BLOCKED**, with Fargate eu-central-1 as proposed first staging candidate; no approved auth modes, versions, spend, or live test evidence. ADR-03/06/07/08/11 remain PROPOSED. Current candidate LiteLLM v1.114.1 and advisory-specific fixed versions are in the [compatibility matrix](g0-provider-compatibility.md); Frankfurt runner calculation in the [cost model](g0-cloud-cost-model.md). Independent review and owner-signature required on exact evidence.
+
 ## Decision register
 All ADRs PROPOSED until owner review and relevant gate. Product owner hard requirements (native-only, independent session sandbox, multi-tenancy, BYOK, named agents and exclusions) accepted as inputs, not evidence of working software.
 
