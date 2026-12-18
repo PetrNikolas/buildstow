@@ -6,3 +6,5 @@ and review pipeline.
 
 Repository agents must follow [`AGENTS.md`](AGENTS.md) and [`SECURITY.md`](SECURITY.md); they must not treat personal
 tooling or subscriptions as project dependencies.
+
+Buildstow product stack and gate-dependent decisions: [v4 architecture](docs/superpowers/specs/2026-12-17-cloud-agent-platform-design.md). The inherited npm/Node CI contract applies until an explicitly accepted ADR and CI migration.

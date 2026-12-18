@@ -1,0 +1,27 @@
+# Production economics, capacity and quotas
+
+## Financial decision
+BYOK shifts customer inference charges to customer, not sandbox execution CPU/RAM, storage, egress, platform, support or security. No new subscription/purchase/spend is approved. Free trials never count as recurring free hosting. Managed SaaS production cannot promise 0 Kč. Limit free compute to bounded validation under an explicitly approved zero-out-of-pocket cap where possible; launch with paid/verified compute entitlement or explicit invite-only prepaid allocation. No resale of third-party inference.
+
+## Unit model (ESTIMATE, not vendor quote)
+Fargate pricing uses CPU/memory/storage provisioned from image download to task termination, per-second/min billing terms by region; calculate actual Frankfurt account quote. Illustrative planning rates only: vCPU $0.055/h, memory $0.006/GiB/h, 2 vCPU/4 GiB therefore $0.134/h, 4 vCPU/8 GiB $0.268/h. Reserve for deadline including provisioning/idle/approval; 20% illustrative variable overhead for image pull/cleanup, additional egress/storage separately. Actual AWS Calculator with region, architecture, minimum duration, disk beyond included, NAT/VPC endpoints/traffic, RDS multi-AZ, ALB, S3, SQS, logs, emails, auth, KMS/secret calls, ECR and support required before cloud decision. Do not equate illustrative pricing with invoice.
+
+| Scenario | Monthly billed session hours | Compute @ $0.134/h | +20% planning buffer | Control/data/observability fixed estimate | Estimated total (USD, excl inference, tax/egress beyond buffer, support, engineer) |
+|---|---:|---:|---:|---:|---:|
+| Small internal production cohort | 150 | 20.10 | 24.12 | 150–350 | 174–374 |
+| 100 users (10h each) | 1000 | 134 | 160.80 | 200–550 | 361–711 |
+| 500 users (20h each) | 10000 | 1340 | 1608 | 400–1000 | 2008–2608 |
+
+These ranges are rough planning assumptions, not cloud quotes; network and support can dominate. At 2cpu/4gb and 10h per user ≈$1.34 raw compute plus overhead and fixed share; compute pricing/margin to model after measured utilization and acquisition/support costs. No pricing to customers chosen. Public GA requires validated metering, billing dispute/reconciliation, taxes/payment provider/legal review or explicit capped funded workspace allowance. No payment processor integration before business decision. Time waiting for approval/idle still billed until confirmed stop. Idle grace 5m, approval wait 10m, active 60m, epoch 4h maximum, 2 user/5 tenant/20 platform concurrency provisional; adjust after measured capacity. No hard promise 24/7 infinite runs.
+
+## Admission algorithm
+Workspace/user policy plus global cap. Within serializable/locked DB transaction validate active membership, allowed repo/provider/credential, compute entitlement, concurrency, storage, allowed profile, deadline and maximum reserve. Reservation = admitted profile max hourly rate × max allowed billed duration including initialization/margin + conservative fixed variable amount; sum used + all outstanding reservations + safety reserve <= approved cap. On duplicate idempotency key return same receipt even if now full (do not duplicate reservation). First check auth. Reserve before launch, do not release until confirmed provider stopped and usage reconciled; delay/unknown charge retains upper bound. Deadline monitor independent of client connection. Max task concurrency and IAM/rate quotas, no unattended cost expansion. Emergency switch reject new starts, stop overdue environments, alert owner. Egress/requests/storage limits enforced separately; model billing provider-specific, use metered token/rate caps where available; direct path only with explicit customer cap caveat. AWS budget alarms are alerts, not hard net bill stop. A single operator cap cannot alone guarantee zero invoice due to trailing service usage; no cloud provisioning without approved worst-case cap.
+
+## OSS TCO decision
+E2B self-host and OpenSandbox may reduce per-session compute at sustained utilization but add dedicated always-on hosts, KVM/hypervisor updates, capacity planning, image/snapshot store, multi-AZ, networking, ops/on-call, security review. Compare measured 30-day usage:
+TCO_managed = control+compute_hours × rate+storage+network+support
+TCO_OSS = fixed hosts×hours+control+storage+network+backup+operator_hours×loaded hourly rate+incident allowance
+Migrate only after equivalent security/lifecycle tests, >20% conservative net annual TCO improvement or mandatory validated sovereignty/customer requirement, owner approval. Do not build OSS fleet merely to avoid provider pricing. E2B/Modal credit semantics verify per account; $30 Modal Starter monthly included compute can suit capped evaluation, not GA capacity. E2B free Hobby credit one-time; Daytona trial not recurrent. No production free tier dependency.
+
+## Capacity/load
+Initial target 20 concurrent admitted sessions across tenants, 100 concurrent client reads, 10 starts/min (rate-limited) and 1000 run events/min controlled load, no tenant starvation. Measure queue p95/max, startup, artifact throughput and actual peak, cost and worker lease behavior; adjust instance/DB/queue capacity and cap before release. Sizing limits intentional, scale only with demand and approved economics. Load test synthetic fixtures and mocked model traffic, separately bounded real BYOK runs. Record actual measured results in release evidence, not promises.

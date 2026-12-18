@@ -71,7 +71,7 @@ ownership.
 - Modular monolith is the default; separately deployable services require measured justification.
 - GitHub Actions is the default CI/CD orchestrator.
 - Repository-local automation is preferred over a custom central orchestrator when it meets the requirement safely.
-- Render is the default low-operations hosting option for suitable applications.
+- Render remains a generic option for suitable applications; Buildstow's proposed AWS EU/Fargate design has dedicated session isolation requirements. G0 validates the driver, region, licensing and budget before infrastructure is selected.
 - Managed persistence is preferred over self-hosting when the cost and reliability trade-off is favorable.
 - Production databases require independent exports, backups, and periodic restoration tests.
 

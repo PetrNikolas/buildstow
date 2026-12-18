@@ -2,7 +2,7 @@
 
 ## Canonical Linear project
 
-- Project: [P-PET-5](https://linear.app/petr-nikolas-prokop/project/dev-project-template-78c4b8d51a4a). This binding is for the template repository itself only. Remove or replace it when instantiating a new repository; never inherit this project ID or internal URL into a derived or public project.
+- Project: Buildstow, Linear P-PET-16 (Engineering team PET). Verify the canonical project and repository against the live Linear overview and handoff mapping; do not use template or archived project IDs.
 - Linear is authoritative for product scope, approved decisions, planned work, priorities, status and assignment. GitHub remains authoritative for code, versioned technical specifications and ADRs, PRs, CI and release evidence.
 - Before material work, verify the project and repository match, read the current Linear overview/Handbook and relevant issue or approved task contract, and reconcile conflicts with repository evidence. If access or mapping cannot be verified, report the limitation and stop dependent work rather than guessing.
 - This mapping does not authorize implementation, delegation, new issues, merge, release or deployment. Existing repository security rules, explicit task authorization and human review gates remain in force.
@@ -26,7 +26,7 @@ privileged/destructive action. When requirements conflict, stop and report the c
 
 ## Project overview
 
-This checkout is a **bare repository template, not a deployable application**. Replace this paragraph when customizing.
+Buildstow is a production-target multi-tenant Cloud Agent Execution Platform; this checkout is documentation/governance only, not a deployable application. The owner-selected direction supersedes the former Paradev/IDE/Spaces/Mesh plan. Read [product requirements](docs/product/01-product-requirements.md), [v4 design](docs/superpowers/specs/2026-12-17-cloud-agent-platform-design.md) and [handoff](docs/delivery/10-github-linear-handoff.md). G0 must approve supplier/driver/auth/cost choices before implementation requiring actual services. Use npm workspaces and npm ci to match inherited CI. Product runtime adapters are distinct from maintainer execution lanes.
 
 ## Architecture defaults
 

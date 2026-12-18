@@ -1,13 +1,12 @@
 # Security Policy
 
 This file provides repository context for security reviewers and coding agents. It is not a substitute for a
-product-specific threat model. Until the repository owner replaces the generic sections, use the conservative
-defaults below: treat externally supplied data as attacker-controlled and treat all reachable application surfaces,
+product-specific threat model. In addition to the product-specific [threat model](docs/security/05-security-threat-model.md), use the conservative defaults below: treat externally supplied data as attacker-controlled and treat all reachable application surfaces,
 CI workflows, deployment configuration, credentials, and data stores as in scope.
 
 ## System and scope
 
-This checkout is a **bare repository template, not a deployable application**. Replace this paragraph when customizing.
+Buildstow targets multi-tenant cloud execution of untrusted coding agents. This is a design baseline, not a deployed service. A sandbox belongs to exactly one session at a time; control plane, tenant data, keys and effect broker remain outside the untrusted runner. No public terminal, cross-session reuse, unrestricted outbound network, or direct cloud privileges. OAuth/PKCE, BYOK, tenant authorization, revocation, and approval effects must meet the product threat model and release gates.
 
 Before production use, document here:
 
@@ -113,7 +112,7 @@ finding.
 
 Default template limitations:
 
-- The concrete product boundary and data classification are not yet defined.
+- Product boundaries and proposed data classifications are documented; isolation, actual IAM/network policy, supplier terms and data retention remain unverified until G0–G5.
 - Repository rulesets and external security integrations cannot be enforced by repository files alone.
 - Baseline secret-pattern checks are defense-in-depth, not a replacement for a dedicated secret-scanning service.
 - Optional SAST and quality services require repository-specific configuration and credentials.

@@ -1,6 +1,6 @@
 # Repository File Manifest
 
-Total files excluding this manifest: 46
+Total files excluding this manifest: 61
 
 ```text
 .editorconfig
@@ -20,8 +20,16 @@ AGENTS.md
 CONTRIBUTING.md
 README.md
 SECURITY.md
+docs/architecture/02-sandbox.md
+docs/architecture/03-agent-providers-gateway.md
+docs/architecture/04-domain-api-lifecycle.md
 docs/architecture/README.md
 docs/architecture/adr/0000-template.md
+docs/architecture/adr/0001-product-baseline.md
+docs/delivery/08-test-release-gates.md
+docs/delivery/09-linear-backlog.md
+docs/delivery/10-github-linear-handoff.md
+docs/delivery/linear-backlog.json
 docs/development/agent-workflow.md
 docs/development/dependency-policy.md
 docs/development/linear-jules-bridge.md
@@ -31,14 +39,21 @@ docs/development/testing.md
 docs/github-setup.md
 docs/integrations/security-quality-tools.md
 docs/maintainer/tech-stack.md
+docs/operations/06-production-sre.md
+docs/operations/07-cost-capacity.md
+docs/product/01-product-requirements.md
+docs/research/11-evidence-adrs.md
+docs/security/05-security-threat-model.md
 docs/security/review-checklist.md
 docs/superpowers/README.md
 docs/superpowers/plans/.gitkeep
 docs/superpowers/plans/2026-08-06-jules-linear-codex-review-template.md
 docs/superpowers/plans/2026-08-12-codex-implementation-and-template-repair.md
+docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md
 docs/superpowers/specs/.gitkeep
 docs/superpowers/specs/2026-08-06-jules-linear-codex-review-template-design.md
 docs/superpowers/specs/2026-08-12-codex-implementation-and-template-repair-design.md
+docs/superpowers/specs/2026-12-17-cloud-agent-platform-design.md
 docs/template-customization-checklist.md
 docs/templates/nested-AGENTS.md
 scripts/check-secrets.sh

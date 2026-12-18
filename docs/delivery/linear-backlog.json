@@ -1,0 +1,888 @@
+{
+  "schema_version": 1,
+  "state": "BOUND_PLANNING_SNAPSHOT",
+  "project": "P-PET-16",
+  "repository": "PetrNikolas/buildstow",
+  "issues": [
+    {
+      "external_id": "T00",
+      "milestone": "G0",
+      "priority": "P0",
+      "title": "Supplier, architecture and production feasibility decision",
+      "depends_on": [],
+      "effort_days_estimate": "3–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Read official versions and terms; fixture feasibility and independent security design review. Owner chooses exact project/budget, staging resources/driver. Use synthetic fixtures; AWS price calculator, collect evidence, explicit GO or STOP. Do not equate paper study with deployed feasibility.",
+      "contract": "EvidenceDecision {driver,region,approvedAuthModes,licenseRefs,versionPins,costEnvelope,decision}; no cloud or provider calls without exact authorization",
+      "acceptance": "g0_decision_check: Fargate vs E2B OSS vs OpenSandbox; record KVM/HA/isolation/region and costs, provider legal + auth matrix, LiteLLM CVE and license, approved limits; missing evidence => BLOCKED, no claim of tests that not run",
+      "files": [
+        "docs/research/11-evidence-adrs.md",
+        "docs/research/g0-evidence.md"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T00",
+      "linear_identifier": "PET-584"
+    },
+    {
+      "external_id": "T01",
+      "milestone": "G1",
+      "priority": "P1",
+      "title": "Repository, contracts, CI and pinned supply chain",
+      "depends_on": [
+        "T00"
+      ],
+      "effort_days_estimate": "2–3",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Monorepo strict TypeScript, Fastify, schema validation; Vitest and PostgreSQL CI; deterministic mocks. CI checks no secrets, version pins, dependency scan; no deployment from PR. Create minimal test harness and per-package test scripts. Preserve the existing repository npm/CI contract: npm workspaces, committed package-lock.json and npm ci; no switch to pnpm without reviewed ADR and CI migration.",
+      "contract": "RuntimeId, AgentEvent, DomainError, typed REST schemas, VerifyEvidence; pinned lockfile and Node LTS; scripts lint,typecheck,test,test:integration,build; npm workspaces and npm ci",
+      "acceptance": "registry_excludes_retired_agents: runtime enums exactly codex/claude-code/google-antigravity/mistral-vibe; fail unknown values; dependency signatures/SBOM/SCA fixtures",
+      "files": [
+        "package.json",
+        "package-lock.json",
+        "packages/contracts/src/index.ts",
+        "packages/contracts/test/schema.test.ts",
+        ".github/workflows/ci.yml"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T01",
+      "linear_identifier": "PET-585"
+    },
+    {
+      "external_id": "T02",
+      "milestone": "G1",
+      "priority": "P1",
+      "title": "Native identity and registration",
+      "depends_on": [
+        "T01"
+      ],
+      "effort_days_estimate": "2–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Use established OIDC/Cognito candidate; authorization code PKCE, verified email and current principal, secure session settings. Atomic first login free of race; 001 includes minimal workspace/membership tables and transaction, T03 adds RBAC/invitation policies and composite scopes; no own password auth.",
+      "contract": "authenticate(token): Promise<Principal>; ensurePersonalWorkspace(principal): Promise<Workspace>; issuer/subject identity",
+      "acceptance": "oidc_invalid_and_duplicate_registration: bad issuer/audience/expiry => 401, repeated verified identity -> one user/one personal ws, MFA step-up invalid denied",
+      "files": [
+        "apps/api/src/modules/auth.ts",
+        "packages/domain/src/identity.ts",
+        "packages/db/migrations/001_identity.sql",
+        "apps/api/test/auth.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T02",
+      "linear_identifier": "PET-586"
+    },
+    {
+      "external_id": "T03",
+      "milestone": "G1",
+      "priority": "P0",
+      "title": "Workspace tenancy, RBAC and invitation lifecycle",
+      "depends_on": [
+        "T02"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Composite FKs, FORCE RLS, non-bypass role, crypto-hash invite, 72h, permission matrix and revision. Fresh checks on every API/worker/storage use. Public invite sends require explicit user action; no cross-tenant existence leaks.",
+      "contract": "authorize(principal,workspaceId,action,resource?): Promise<AccessGrant>; invite/accept/updateMembership; scoped DB transaction",
+      "acceptance": "tenant_isolation_invites: 2 tenants, duplicate acceptance rejected, wrong email/expired token rejected, no last owner removal, RLS denies wrong tenant workspace/membership, revoked actor denied; personal-session controls verified once T07 schema exists",
+      "files": [
+        "packages/db/migrations/002_tenants.sql",
+        "packages/db/src/tenant-context.ts",
+        "packages/domain/src/membership.ts",
+        "apps/api/src/modules/workspaces.ts",
+        "apps/api/test/tenancy.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T03",
+      "linear_identifier": "PET-587"
+    },
+    {
+      "external_id": "T04",
+      "milestone": "G1",
+      "priority": "P1",
+      "title": "GitHub App read connection and verified source identity",
+      "depends_on": [
+        "T03"
+      ],
+      "effort_days_estimate": "3–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Verify callback state, installation and repo immutable ID + exact SHA, scoped read token behind broker; no write token or private key in runner. Signed archive/source bundle, filter unsafe paths.",
+      "contract": "connectInstallation(principal,workspaceId,installationId,repoId); authorizeCheckout(grant,repoId,baseSHA): CheckoutGrant",
+      "acceptance": "wrong_installation_or_repo_rejected: forged callback, cross-ws repo, changed permission, incorrect SHA => denied; read-only bundle token limited repo/ref",
+      "files": [
+        "packages/domain/src/repositories.ts",
+        "apps/api/src/modules/repositories.ts",
+        "apps/worker/src/git-broker.ts",
+        "apps/api/test/repo.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T04",
+      "linear_identifier": "PET-588"
+    },
+    {
+      "external_id": "T05",
+      "milestone": "G1",
+      "priority": "P1",
+      "title": "Registration abuse, quota policy and entitlement",
+      "depends_on": [
+        "T03"
+      ],
+      "effort_days_estimate": "2–3",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Separate signup identity from compute entitlement. Rate limit IP/device/account/invites, no unlimited free; configure 2 user/5 tenant/20 platform defaults and approved capacity.",
+      "contract": "getQuotaPolicy(workspaceId): QuotaPolicy; checkComputeEntitlement(grant,profileId): AdmissionPolicy",
+      "acceptance": "public_signup_no_compute: verified signup has no compute until entitled; duplicate invites/rate burst blocked; policy changes require owner/admin grant",
+      "files": [
+        "packages/domain/src/quota-policy.ts",
+        "apps/api/src/modules/entitlements.ts",
+        "apps/api/test/abuse.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T05",
+      "linear_identifier": "PET-590"
+    },
+    {
+      "external_id": "T06",
+      "milestone": "G1",
+      "priority": "P0",
+      "title": "BYOK credential vault and scoped broker",
+      "depends_on": [
+        "T03"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "KMS envelope context+rotation, write-only ingress, explicit workspace shared grant. Test sentinel, no raw secrets in agent. Direct provider path gated. Credential TTL <=10m, refresh on fresh auth. Before session schema, test against injected fake ActiveSessionGrant port; actual scope and epoch in T10/T13.",
+      "contract": "storeCredential(grant,input): CredentialMetadata; issueCapability(grant,sessionId,epoch,model): SessionCapability; revokeCredential(id,expectedVersion)",
+      "acceptance": "secret_vault_scope: ciphertext only, tenant A cannot get B key, plaintext never returned/logged, personal not shared, stale/revoked key denied; mocked validation has no spend",
+      "files": [
+        "packages/db/migrations/003_credentials.sql",
+        "packages/provider-gateway/src/credential-broker.ts",
+        "apps/api/src/modules/credentials.ts",
+        "apps/api/test/credentials.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T06",
+      "linear_identifier": "PET-589"
+    },
+    {
+      "external_id": "T15",
+      "milestone": "G1",
+      "priority": "P0",
+      "title": "Atomic resource reservation and cost ledger",
+      "depends_on": [
+        "T05",
+        "T06"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Lock quota rows or serializable transaction; worst-case time/CPU/RAM/disk reserve with margin and platform cap. Estimate vs actual separate; stop switch; usage ledger append-only, opaque session/run references before T07 migration attaches composite foreign keys, future provider meter integration.",
+      "contract": "reserve(grant,sessionId,runId,profile,deadline): Reservation; settle(reservationId,observed): UsageRecord",
+      "acceptance": "concurrent_cap_never_overshoots: two requests last slot => one grant, duplicate receipt no double reserve, unknown stop keeps reservation, unentitled denied",
+      "files": [
+        "packages/db/migrations/004_usage.sql",
+        "packages/domain/src/admission.ts",
+        "apps/api/src/modules/usage.ts",
+        "packages/domain/test/admission.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T15",
+      "linear_identifier": "PET-591"
+    },
+    {
+      "external_id": "T07",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Durable commands, outbox, SQS and lease fencing",
+      "depends_on": [
+        "T03",
+        "T15"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Create logical session separately without allocating compute; first POST run creates run/receipt/reservation/outbox one tx and schedules sandbox; unique active run/env model, SQS at-least-once and DLQ; server-generated commit seq and typed state. No side effect from expired fence.",
+      "contract": "createCommand(grant,input,key): Receipt; claimCommand(id): FencedLease; relayOutbox(); transition(id,expectedRevision,fence)",
+      "acceptance": "atomic_receipt_and_outbox: crash before commit => no accepted job; after commit before send => one logical job; duplicate payload returns same receipt; mismatch => 409; expired worker cannot update",
+      "files": [
+        "packages/db/migrations/005_sessions_commands.sql",
+        "packages/db/src/commands.ts",
+        "apps/api/src/modules/sessions.ts",
+        "apps/worker/src/outbox.ts",
+        "apps/worker/test/outbox.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T07",
+      "linear_identifier": "PET-592"
+    },
+    {
+      "external_id": "T25",
+      "milestone": "G2",
+      "priority": "P1",
+      "title": "Production AWS IaC and isolated staging foundation",
+      "depends_on": [
+        "T00",
+        "T01",
+        "T02",
+        "T06",
+        "T07",
+        "T15"
+      ],
+      "effort_days_estimate": "5–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "CDK synth/tests initially no cloud writes. Provision staging only after owner exact approval, account+region+cost evidence. RDS/S3/SQS/ECR/ECS/ALB/OIDC/KMS/observability; no automatic deploy.",
+      "contract": "synth(env): IaC template; outputs typed resource refs; staging/prod accounts distinct",
+      "acceptance": "infra_security_assertions: DB private, two AZ control, KMS encrypted data, no task role untrusted, constrained PassRole, no public exec port, WAF TLS, budgets+alarms defined",
+      "files": [
+        "infra/cdk.json",
+        "infra/lib/network-stack.ts",
+        "infra/lib/data-stack.ts",
+        "infra/lib/control-stack.ts",
+        "infra/lib/execution-stack.ts",
+        "infra/test/stacks.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T25",
+      "linear_identifier": "PET-593"
+    },
+    {
+      "external_id": "T08",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Exclusive sandbox driver and runner bootstrap",
+      "depends_on": [
+        "T07",
+        "T25"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Use Fargate task per session, deterministic token, env epoch/fence/private callbacks, nonroot pinned image, 2vCPU/4GiB/40GiB provisional. Fake driver tests first; real staging smoke only after T09 egress controls and owner approval; OSS candidate comparator gated.",
+      "contract": "SandboxDriver.provision(spec,idempotencyToken),inspect(ref),stop(ref,reason),listManaged(); EnvironmentRef",
+      "acceptance": "one_exclusive_env_per_session: same session parallel create -> one env, different sessions unique identities/disks, task uses bound image, stale epoch bootstrap denied; provider timeout unknown reconciles",
+      "files": [
+        "packages/sandbox/src/driver.ts",
+        "packages/sandbox/src/fargate.ts",
+        "apps/runner/src/bootstrap.ts",
+        "packages/sandbox/test/driver.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T08",
+      "linear_identifier": "PET-594"
+    },
+    {
+      "external_id": "T09",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Sandbox egress policy and scoped artifact/dependency broker",
+      "depends_on": [
+        "T04",
+        "T06",
+        "T08",
+        "T25"
+      ],
+      "effort_days_estimate": "4–7",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Default-deny private subnet, explicit authenticated broker endpoints/dependency read proxy and fixed hostname+method policies. Broker resolves DNS/reject rebind; per-object upload grants max size/hash. Test real network negative cases in staging before arbitrary code.",
+      "contract": "authorizeEgress(capability,route,method,destination): EgressGrant; bootstrap(oneTimeGrant): SessionCapability; issueArtifactGrant(ref,digest,size)",
+      "acceptance": "network_deny_escape: private/link-local/metadata/IP literal, DNS redirect/bypass, foreign callback, unauthorized model/registry, raw CONNECT and bogus audience deny; no general cloud/task credentials",
+      "files": [
+        "packages/provider-gateway/src/egress-policy.ts",
+        "apps/api/src/modules/internal-runner.ts",
+        "infra/lib/execution-network.ts",
+        "apps/api/test/egress.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T09",
+      "linear_identifier": "PET-595"
+    },
+    {
+      "external_id": "T10",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Detached session lifecycle and reconciliation",
+      "depends_on": [
+        "T07",
+        "T08",
+        "T09",
+        "T15"
+      ],
+      "effort_days_estimate": "5–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Server heartbeat/deadline only, SQS receipt, explicit states, cap deadlines 60m run/4h epoch, 5m idle, reconcile provider observations, 30s sweep with alarm unknown. Runner status not sole authority.",
+      "contract": "startRun(receipt): Promise<RunRef>; cancelRun(grant,runId); reconcile(); appendEvent(capability,event): CommittedEvent; getEvents(cursor)",
+      "acceptance": "disconnect_and_orphan: disconnect all clients, admitted work persists; worker crash after RunTask, lease expiry and stale event => one env, no false success; cancel until provider stopped; chronological committed replay",
+      "files": [
+        "apps/worker/src/session-orchestrator.ts",
+        "apps/worker/src/reconciler.ts",
+        "apps/runner/src/supervisor.ts",
+        "apps/api/src/modules/events.ts",
+        "apps/worker/test/lifecycle.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T10",
+      "linear_identifier": "PET-596"
+    },
+    {
+      "external_id": "T11",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Durable approvals and high-risk action policy",
+      "depends_on": [
+        "T10",
+        "T03"
+      ],
+      "effort_days_estimate": "3–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Separate durable one-time decision, re-auth and local bounded edit/test vs brokered effect. Native runtime permission support capability gate; if no interception disable unsafe action; no default approvals.",
+      "contract": "requestApproval(run,action,digest,expectedSHA,policyVersion): ApprovalRequest; decide(grant,requestId,decision,digest,revision): ApprovalReceipt",
+      "acceptance": "approval_replay_wrong_digest: wrong revision/SHA/role, expired <=10m, double decision, revoked grant all deny; no effect before valid approval",
+      "files": [
+        "packages/domain/src/approval.ts",
+        "apps/api/src/modules/approvals.ts",
+        "apps/worker/src/approval-delivery.ts",
+        "apps/api/test/approvals.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T11",
+      "linear_identifier": "PET-598"
+    },
+    {
+      "external_id": "T12",
+      "milestone": "G2",
+      "priority": "P1",
+      "title": "Checkpoint, artifact validation, pause and restore",
+      "depends_on": [
+        "T10",
+        "T09"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Manifest and scoped S3 grants, verify digest+size, redact/exclude credentials; preserve approved untracked files; checkpoints at boundary and <=5m if feasible; no claim exact process memory. Quarantine late upload.",
+      "contract": "commitCheckpoint(capability,manifest): CheckpointRef; restoreCheckpoint(grant,sessionId,checkpointId): RestorePlan; pauseSession(grant,sessionId)",
+      "acceptance": "checkpoint_no_cross_session: tampered SHA/path traversal/symlink/oversize/secret sentinel => reject; same session new epoch after stopped; last verified state with loss warning",
+      "files": [
+        "packages/domain/src/checkpoints.ts",
+        "apps/runner/src/checkpoint.ts",
+        "apps/worker/src/restore.ts",
+        "apps/api/src/modules/artifacts.ts",
+        "apps/worker/test/checkpoint.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T12",
+      "linear_identifier": "PET-597"
+    },
+    {
+      "external_id": "T13",
+      "milestone": "G2",
+      "priority": "P0",
+      "title": "Revocation propagation and cancellation",
+      "depends_on": [
+        "T03",
+        "T06",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "effort_days_estimate": "3–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Versioned membership/credential/repo grant, revoke capabilities immediately and active sessions stop/reconcile. Shared session explicit new authorization rather than silent owner substitution.",
+      "contract": "revokeAccess(grant,target,revision): RevocationReceipt; checkSessionGrant(sessionId,epoch): ActiveGrant",
+      "acceptance": "revocation_during_running_or_wait: removed actor/key/repo => no new model grant/effect or event reads; stop/freeze, invalidate approval, late callback/artifact inaccessible",
+      "files": [
+        "packages/domain/src/revocation.ts",
+        "apps/worker/src/revoke-session.ts",
+        "apps/api/test/revocation.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T13",
+      "linear_identifier": "PET-599"
+    },
+    {
+      "external_id": "T14",
+      "milestone": "G2",
+      "priority": "P1",
+      "title": "Trusted GitHub effect broker and review artifacts",
+      "depends_on": [
+        "T04",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Broker exact branch/base SHA/patch, narrow short-lived write token only for approved effect, durable receipt, no force push/merge/deploy; test against approved disposable repository only.",
+      "contract": "executeEffect(grant,approvalId,action,digest,expectedSha): EffectReceipt; reconcileEffect(receipt): EffectObservation",
+      "acceptance": "effect_timeout_no_duplicate: unauthorized shell push blocked, altered patch/ref denied, ambiguous upstream timeout => UNKNOWN then read-only reconcile, one reviewed push/PR only",
+      "files": [
+        "apps/worker/src/effect-broker.ts",
+        "packages/domain/src/effects.ts",
+        "apps/api/src/modules/effects.ts",
+        "apps/worker/test/effects.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T14",
+      "linear_identifier": "PET-600"
+    },
+    {
+      "external_id": "T18",
+      "milestone": "G3",
+      "priority": "P0",
+      "title": "Private LiteLLM gateway and credential policy",
+      "depends_on": [
+        "T06",
+        "T09",
+        "T13",
+        "T15"
+      ],
+      "effort_days_estimate": "4–7",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Private broker, restricted endpoints, pinned signed digest verified advisory patches, OSS capabilities/enterprise limits; controlled per-tenant mapping and masked usage. If native parity fails choose approved bypass; no hidden fallback.",
+      "contract": "authorizeModel(capability,runtime,modelAlias): UpstreamGrant; callModel(grant,request): AsyncIterable<ModelEvent>",
+      "acceptance": "litellm_cross_tenant_and_advisory_regressions: wrong alias/epoch, injected api_base/api_key/team header, SSRF, unsafe passthrough/MCP disabled; no content/secret/cross-tenant log; applicable unfixed CVE blocks",
+      "files": [
+        "packages/provider-gateway/src/model-policy.ts",
+        "packages/provider-gateway/src/litellm.ts",
+        "infra/lib/gateway-stack.ts",
+        "packages/provider-gateway/test/gateway.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T18",
+      "linear_identifier": "PET-602"
+    },
+    {
+      "external_id": "T16",
+      "milestone": "G3",
+      "priority": "P1",
+      "title": "Codex App Server adapter",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T18"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Official App Server pinned schema and API-key route. Verify hosted terms, no chatgpt account token scraping. Record exact capabilities and legal review; if route not supported disable.",
+      "contract": "AgentAdapter.describe/start/cancel/respondApproval/createCheckpoint/restore; RuntimeId=codex",
+      "acceptance": "codex_contract: thread/turn events, tool approval, interrupt, checkpoint resume, Responses native/gateway compare, wrong provider key and quota no fallback",
+      "files": [
+        "packages/agent-adapters/src/codex.ts",
+        "apps/runner/images/codex.Dockerfile",
+        "packages/agent-adapters/test/codex.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T16",
+      "linear_identifier": "PET-603"
+    },
+    {
+      "external_id": "T17",
+      "milestone": "G3",
+      "priority": "P1",
+      "title": "Claude Code Agent SDK adapter",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T18"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Commercial Terms and hosted conditions gate; unmodified published binary and all built-in auth methods preserved unless written agreement; direct customer billing/auth only, no Claude.ai token intermediation. No live LiteLLM Claude routing without reviewed permission. If security and terms conflict block whole adapter. Fixture tests then authorized live smoke; restricted effects outside agent.",
+      "contract": "AgentAdapter; RuntimeId=claude-code",
+      "acceptance": "claude_contract: native Messages/tool blocks/approval/cancel, restore, customer key scope, subscription-token intermediation denied, direct native auth verified; gateway only synthetic parity until explicit approval",
+      "files": [
+        "packages/agent-adapters/src/claude.ts",
+        "apps/runner/images/claude.Dockerfile",
+        "packages/agent-adapters/test/claude.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T17",
+      "linear_identifier": "PET-605"
+    },
+    {
+      "external_id": "T19",
+      "milestone": "G3",
+      "priority": "P1",
+      "title": "Google Antigravity/Gemini adapter",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T18"
+      ],
+      "effort_days_estimate": "5–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Prefer documented CLI path or Python SDK if alpha maturity/permission and release tests pass; pinned runtime, no unsupported Google OAuth or workspace personal key. Native endpoint if LiteLLM incompatible, official terms gate.",
+      "contract": "AgentAdapter; RuntimeId=google-antigravity; protocol version, approved Gemini/enterprise auth capabilities",
+      "acceptance": "google_contract: agy headless/SDK streaming tool args and capability/approval cancel, checkpoint, auth API key or scoped ADC; no consumer Gemini CLI login; gateway/native comparison",
+      "files": [
+        "packages/agent-adapters/src/google.ts",
+        "apps/runner/google/adapter.py",
+        "apps/runner/images/antigravity.Dockerfile",
+        "packages/agent-adapters/test/google.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T19",
+      "linear_identifier": "PET-606"
+    },
+    {
+      "external_id": "T20",
+      "milestone": "G3",
+      "priority": "P1",
+      "title": "Mistral Vibe adapter",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T18"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Use pinned Vibe CLI/ACP version, documented machine-readable endpoint and customer API key. Keep unsupported resume/approval capabilities disabled; no invisible fallback.",
+      "contract": "AgentAdapter; RuntimeId=mistral-vibe; ACP negotiated session capability",
+      "acceptance": "vibe_contract: session lifecycle, tool+approval events, cancel/recovery, explicit BYOK, unsupported ACP version and model reject",
+      "files": [
+        "packages/agent-adapters/src/mistral.ts",
+        "apps/runner/images/vibe.Dockerfile",
+        "packages/agent-adapters/test/mistral.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T20",
+      "linear_identifier": "PET-604"
+    },
+    {
+      "external_id": "T21",
+      "milestone": "G4",
+      "priority": "P1",
+      "title": "Generated REST client, replay and native auth",
+      "depends_on": [
+        "T10",
+        "T11",
+        "T13",
+        "T14",
+        "T16",
+        "T17",
+        "T19",
+        "T20"
+      ],
+      "effort_days_estimate": "3–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Generate typed API from OpenAPI; PKCE system-browser flow + secure store abstraction, SSE replay/poll status fallback. Keep API compatibility previous client version.",
+      "contract": "AgentClient.createSession/startRun/getEvents/cancel/decide; replay(afterSeq,events): ReplayState",
+      "acceptance": "device_reconnect_replay: lost 202 retry same receipt, reorder/duplicate events de-duped, cursor 410 snapshot, revoked token deny, no local cleartext secret",
+      "files": [
+        "packages/client/src/api.ts",
+        "packages/client/src/replay.ts",
+        "packages/client/src/auth.ts",
+        "packages/client/test/reconnect.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T21",
+      "linear_identifier": "PET-608"
+    },
+    {
+      "external_id": "T22",
+      "milestone": "G4",
+      "priority": "P1",
+      "title": "Desktop native client",
+      "depends_on": [
+        "T21"
+      ],
+      "effort_days_estimate": "5–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Tauri 2 React, cross-platform signing/updater, accessible UI, session navigation, artifact diff/test, approvals and quotas. No public terminal, no web UI, no raw API key retained.",
+      "contract": "Native desktop uses AgentClient only, secure credential storage; provider config capability matrix",
+      "acceptance": "desktop_detached_job: login+invite+BYOK+launch, close app, reopen and restore history/diff, revoke or cancel correctly",
+      "files": [
+        "apps/desktop/src/App.tsx",
+        "apps/desktop/src/features/sessions.tsx",
+        "apps/desktop/src/features/workspaces.tsx",
+        "apps/desktop/src-tauri/tauri.conf.json",
+        "apps/desktop/test/desktop.e2e.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T22",
+      "linear_identifier": "PET-611"
+    },
+    {
+      "external_id": "T23",
+      "milestone": "G4",
+      "priority": "P1",
+      "title": "Mobile native client and notifications",
+      "depends_on": [
+        "T21"
+      ],
+      "effort_days_estimate": "5–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Expo RN iOS/Android, secure token store, generic APNs/FCM payload, accessible large diffs/log pagination. Push best effort; refresh status on opening. App store review/signing gated.",
+      "contract": "AgentClient + registerDevice(principal,deviceToken); notifications opaque session/approval ID",
+      "acceptance": "mobile_approve_after_disconnect: desktop launch then mobile replay, approval exact digest, invalid deep link/revoked denied, push message contains no source/token",
+      "files": [
+        "apps/mobile/src/App.tsx",
+        "apps/mobile/src/features/sessions.tsx",
+        "apps/mobile/src/push.ts",
+        "apps/api/src/modules/notifications.ts",
+        "apps/mobile/test/mobile.e2e.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T23",
+      "linear_identifier": "PET-609"
+    },
+    {
+      "external_id": "T24",
+      "milestone": "G5",
+      "priority": "P1",
+      "title": "Tenant retention, export and deletion restore protection",
+      "depends_on": [
+        "T12",
+        "T13"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Apply 30d closed sessions/artifacts, 14d op logs, 180d audit, backup 30d defaults subject privacy approval; export grace 7d when authorized, legal holds, verified purge. Explicit owner deletion approval, no restore of stale credentials.",
+      "contract": "exportWorkspace(grant): ExportReceipt; requestDeletion(grant,scope,revision): DeletionReceipt; replayTombstones()",
+      "acceptance": "restore_no_resurrection: old backup + tombstones, stale artifacts/import denied; auth before export; purge derived object and key/grant refs; retain only policy audit",
+      "files": [
+        "packages/db/migrations/006_retention.sql",
+        "apps/worker/src/retention.ts",
+        "apps/api/src/modules/export.ts",
+        "apps/worker/test/retention.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T24",
+      "linear_identifier": "PET-601"
+    },
+    {
+      "external_id": "T28",
+      "milestone": "G5",
+      "priority": "P1",
+      "title": "Trustworthy audit, telemetry and alerting",
+      "depends_on": [
+        "T10",
+        "T14",
+        "T15",
+        "T18",
+        "T25"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Append-only metadata, access/review operator audit, run/event correlation, SLO metrics and alert alarms; untrusted vs trusted observations marked, no prompts/PII.",
+      "contract": "recordAudit(principal,action,digest,outcome): AuditRef; observeUsage(providerRef): UsageObservation; redactedTrace()",
+      "acceptance": "audit_untrusted_runner: forged runner success not external effect proof; provider state and billing reconciliation; tenant audit query scoped; secret sentinel absent from telemetry",
+      "files": [
+        "packages/domain/src/audit.ts",
+        "apps/api/src/modules/audit.ts",
+        "apps/worker/src/observability.ts",
+        "infra/lib/observability.ts",
+        "apps/api/test/audit.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T28",
+      "linear_identifier": "PET-607"
+    },
+    {
+      "external_id": "T29",
+      "milestone": "G5",
+      "priority": "P1",
+      "title": "Recovery, deployment rollback and incident drills",
+      "depends_on": [
+        "T24",
+        "T25",
+        "T28"
+      ],
+      "effort_days_estimate": "4–6",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Implement backup encrypted, restore drills, release blue/green/rolling and schema expand-contract, failover, incident/kill switch with authorization. No production changes during test.",
+      "contract": "restore validation and admission freeze/reconcile procedures; signed release manifest",
+      "acceptance": "pitr_restore_with_tombstones: recover in staging, timers and unknown compute reconcile, old grants denied, measured RTO/RPO; rollback prior compatible image, incident alert proof",
+      "files": [
+        "infra/lib/backup.ts",
+        "docs/operations/06-production-sre.md",
+        "ops/drills/recovery.md",
+        "apps/worker/test/recovery.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T29",
+      "linear_identifier": "PET-610"
+    },
+    {
+      "external_id": "T26",
+      "milestone": "G5",
+      "priority": "P1",
+      "title": "Capacity, abuse and cost-load validation",
+      "depends_on": [
+        "T05",
+        "T10",
+        "T15",
+        "T18",
+        "T22",
+        "T23",
+        "T24",
+        "T28"
+      ],
+      "effort_days_estimate": "3–5",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Staging synthetic and mocked inference, separately capped live smoke. Compare measured driver TCO, price/entitlement assumptions, revise limits with owner approval.",
+      "contract": "bounded load fixtures, metrics and cost evidence",
+      "acceptance": "20 concurrent sessions + 100 client reads, 10 starts/min, 1000 events/min; no cross-session leak, no quota breach, measure p95/actual costs/cancel/queue age",
+      "files": [
+        "tests/load/session-load.ts",
+        "tests/e2e/tenant-matrix.test.ts",
+        "docs/operations/capacity-evidence.md"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T26",
+      "linear_identifier": "PET-612"
+    },
+    {
+      "external_id": "T27",
+      "milestone": "G5",
+      "priority": "P0",
+      "title": "Independent security review and supplier/privacy gate",
+      "depends_on": [
+        "T09",
+        "T13",
+        "T14",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T24",
+        "T26",
+        "T28",
+        "T29"
+      ],
+      "effort_days_estimate": "4–8",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Authorized staging pentest and independent reviewer, SBOM/advisory review, supplier legal and DPA approvals, privacy and handling. No claim independent review by implementer. Block GA on failures.",
+      "contract": "independent review evidence tied exact head SHA and image digest; issue list severity and disposition",
+      "acceptance": "pentest_acceptance: BOLA/RLS, egress, runner escape boundary, credential vault, gateway advisories, malicious repo, replay, SSO, data residency/retention; zero unresolved critical/high applicable",
+      "files": [
+        "docs/security/security-review-evidence.md",
+        "tests/security/tenant-attack-matrix.test.ts",
+        "docs/delivery/release-evidence.md"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T27",
+      "linear_identifier": "PET-613"
+    },
+    {
+      "external_id": "T30",
+      "milestone": "G5",
+      "priority": "P0",
+      "title": "Production launch and commercial readiness",
+      "depends_on": [
+        "T22",
+        "T23",
+        "T26",
+        "T27",
+        "T29"
+      ],
+      "effort_days_estimate": "2–4",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Explicit owner approval for production provisioning/deploy/release and public registration; allowlist controlled onboarding, measured rollout, no new subscriptions or autonomous agent/Linear writes.",
+      "contract": "ReleaseDecision {commitSha,digests,gateResults,ownerApproval,budget,entitlementPolicy,rollbackOwner}",
+      "acceptance": "all_release_gates: R01–R12, G0–G5, pricing or capped entitled compute, incident/support/oncall, payments/terms/region approved; any missing BLOCKED",
+      "files": [
+        "docs/delivery/release-evidence.md",
+        "docs/operations/07-cost-capacity.md",
+        "docs/delivery/go-live-checklist.md"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T30",
+      "linear_identifier": "PET-615"
+    },
+    {
+      "external_id": "T31",
+      "milestone": "OPTIONAL",
+      "priority": "P3",
+      "title": "OSS driver production adoption decision and implementation",
+      "depends_on": [
+        "T08",
+        "T09",
+        "T10",
+        "T12",
+        "T26",
+        "T27"
+      ],
+      "effort_days_estimate": "5–12+",
+      "status": "BACKLOG_AT_HANDOFF",
+      "delegate": null,
+      "assignee": null,
+      "description": "Only after owner decision choose E2B self-host OR OpenSandbox with VM-grade runtime, not both; pinned license/deployment, host security, maintenance HA. Replace or explicitly scoped migration via checkpoint, not parallel default.",
+      "contract": "same SandboxDriver contract; approved migration of one driver, no shared production routing",
+      "acceptance": "oss_equivalence: same E01–E10, HA node loss/KVM/restore/outbound policy, measured >20% annual TCO benefit or sovereign need, independent review",
+      "files": [
+        "packages/sandbox/src/oss-driver.ts",
+        "infra/oss/README.md",
+        "packages/sandbox/test/driver.contract.test.ts"
+      ],
+      "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
+      "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T31",
+      "linear_identifier": "PET-614"
+    }
+  ]
+}
