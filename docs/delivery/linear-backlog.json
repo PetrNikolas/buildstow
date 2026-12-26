@@ -638,15 +638,11 @@
       "status": "BACKLOG_AT_HANDOFF",
       "delegate": null,
       "assignee": null,
-      "description": "Tauri 2 React, cross-platform signing/updater, accessible UI, session navigation, artifact diff/test, approvals and quotas. No public terminal, no web UI, no raw API key retained.",
-      "contract": "Native desktop uses AgentClient only, secure credential storage; provider config capability matrix",
+      "description": "Cloud support in the existing Buildstow desktop app (separate repository, ADR 0002): sign-in, workspaces, session navigation, artifact diff/test, approvals and quotas. App stays usable without an account. No public cloud terminal, no web UI, no raw API key retained.",
+      "contract": "Desktop uses types generated from the pinned OpenAPI contract, called from Rust only; secure credential storage; provider config capability matrix",
       "acceptance": "desktop_detached_job: login+invite+BYOK+launch, close app, reopen and restore history/diff, revoke or cancel correctly",
       "files": [
-        "apps/desktop/src/App.tsx",
-        "apps/desktop/src/features/sessions.tsx",
-        "apps/desktop/src/features/workspaces.tsx",
-        "apps/desktop/src-tauri/tauri.conf.json",
-        "apps/desktop/test/desktop.e2e.ts"
+        "docs/architecture/adr/0002-desktop-client-repository.md"
       ],
       "review": "Independent risk-based; exact SHA and evidence, no automatic execution/merge",
       "doc_ref": "docs/superpowers/plans/2026-12-17-cloud-agent-platform-implementation.md — T22",

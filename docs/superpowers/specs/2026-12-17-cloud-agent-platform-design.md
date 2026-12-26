@@ -53,7 +53,7 @@ Monorepo (author proposal), dependency flow: apps -> contracts/domain -> adapter
 | packages/agent-adapters | Codex, Claude, Antigravity, Mistral; fake fixture, capability registry; Python entrypoint bundled only with Antigravity |
 | packages/provider-gateway | credential broker interfaces, policy enforcement, LiteLLM private integration limited route surface, direct adapter path |
 | packages/client | typed API, PKCE flow, event replay, command idempotency |
-| apps/desktop, apps/mobile | native application screens, secure OS token storage, reconnect, notification deep-links |
+| apps/mobile; desktop app in its own repository ([ADR 0002](../../architecture/adr/0002-desktop-client-repository.md)) | native application screens, secure OS token storage, reconnect, notification deep-links |
 | infra | CDK TypeScript, IaC accounts/VPC/ECS/RDS/S3/SQS/ECR/KMS/ALB/monitoring, local fixtures/test harness |
 
 Interfaces and event schemas in [domain](../../architecture/04-domain-api-lifecycle.md), [sandbox](../../architecture/02-sandbox.md), [providers](../../architecture/03-agent-providers-gateway.md). Production identities, audit, compliance and ops in security/operations.
