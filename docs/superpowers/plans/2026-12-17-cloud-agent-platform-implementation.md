@@ -448,17 +448,14 @@ T01 must define npm run test, npm run typecheck, npm run lint, npm run build, np
 **Gate:** G4 | **Dependencies:** T21 | **Estimate:** 5–8 engineer-days (rough, excludes vendor approval/waits).
 
 **Files (proposed):**
-- `apps/desktop/src/App.tsx`
-- `apps/desktop/src/features/sessions.tsx`
-- `apps/desktop/src/features/workspaces.tsx`
-- `apps/desktop/src-tauri/tauri.conf.json`
-- `apps/desktop/test/desktop.e2e.ts`
+- none in this repository; implemented in the existing Buildstow desktop app, see [ADR 0002](../../architecture/adr/0002-desktop-client-repository.md)
+- its paths and test commands are defined in that repository
 
-**Interfaces:** Native desktop uses AgentClient only, secure credential storage; provider config capability matrix. Consumes the approved contracts of dependencies, produces this contract for dependents.
+**Interfaces:** Desktop uses types generated from the pinned OpenAPI contract, called from Rust only; secure credential storage; provider config capability matrix. Consumes the approved contracts of dependencies, produces this contract for dependents.
 
 - [ ] Write failing test / evidence fixture `desktop_detached_job`: login+invite+BYOK+launch, close app, reopen and restore history/diff, revoke or cancel correctly.
 - [ ] Run `npm run test:integration (or planned native/load/release evidence command)` before the change; expect the new assertion to fail for missing behavior. If a docs/infra/evidence gate, demonstrate the missing required artifact or failing assertion.
-- [ ] Implement the specified interface/files: Tauri 2 React, cross-platform signing/updater, accessible UI, session navigation, artifact diff/test, approvals and quotas. No public terminal, no web UI, no raw API key retained.
+- [ ] Add cloud support to the existing Tauri 2 React app: sign-in, workspaces, session navigation, artifact diff/test, approvals and quotas. App stays usable without an account. No public cloud terminal, no web UI, no raw API key retained.
 - [ ] Run `npm run test:integration (or planned native/load/release evidence command)`, relevant integration and CI checks; expected exact new test passes and no regressions. For actual cloud/provider behavior record approved staging proof, versions, cost, logs and SHA.
 - [ ] Review changed paths and acceptance evidence. Prepare task-specific commit/PR for human-guided Cursor and independent Codex/human reviewer based on risk; commit only exact paths after authorization. No automatic merge.
 
